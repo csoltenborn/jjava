@@ -43,7 +43,9 @@ public abstract class ContainerizedKernelCase {
                 .withCommand("bash", "-c", getStartupCommand())
                 .withLogConsumer(new Slf4jLogConsumer(LOGGER))
                 .waitingFor(Wait.forSuccessfulCommand(getSuccessfulCommand()))
-                .withStartupTimeout(Duration.ofMinutes(1));
+                // The startup command installs Python and jupyter-client with apt and pip, which can take longer than
+                // a minute (newer Ubuntu bases of eclipse-temurin pull more packages; mirror speed varies).
+                .withStartupTimeout(Duration.ofMinutes(5));
         container.start();
     }
 
